@@ -443,7 +443,9 @@ class DeepGate4(nn.Module):
             update_idx = g.nodes[self.mk[g.nodes]==0].unique()
 
             all_update_hf = scatter(hf_tf, g.nodes.to(device), dim=0, reduce="mean")
-            all_update_hs = scatter(hf_tf, g.nodes.to(device), dim=0, reduce="mean")
+            # Use structural embeddings for structural history (fixes issue #3).
+            # https://github.com/zyzheng17/DeepGate4-ICLR-25/issues/3
+            all_update_hs = scatter(hs_tf, g.nodes.to(device), dim=0, reduce="mean")
             
             update_hf = all_update_hf[update_idx]
             update_hs = all_update_hs[update_idx]
